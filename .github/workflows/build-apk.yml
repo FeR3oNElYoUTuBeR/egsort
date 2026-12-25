@@ -71,11 +71,27 @@ jobs:
           mkdir -p build
           ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-release "Android" "$PWD/build/egsort.apk" 2>&1 | tail -40
           ls -l build/
+      - name: sign v2 + v3
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          "$BT/zipalign" -c -v 4 build/egsort.apk | tail -3
+          "$BT/apksigner" sign --ks /tmp/keys/egsort-release.jks \
+            --ks-pass "env:KEYSTORE_PASSWORD" --ks-key-alias egsort \
+            --min-sdk-version 24 \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out build/egsort-signed.apk build/egsort.apk
+          mv build/egsort-signed.apk build/egsort.apk
+          echo "re-signed with v1 + v2 + v3"
+
       - name: verify signature
         run: |
           set -e
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs build/egsort.apk
+          "$APKSIGNER" verify --verbose --print-certs build/egsort.apk
       - uses: actions/upload-artifact@v4
         with:
           name: egsort-apk
