@@ -1,0 +1,32 @@
+{
+  "model": "res://assets/new/soldier_v22.glb",
+  "keep_meshes": [
+    "Body",
+    "Rifle"
+  ],
+  "height_m": 1.8,
+  "source_height_m": 1.8,
+  "walk_clip": "Walk",
+  "note": "The build reads this file at startup. keep_meshes is the exact node name list from the author's README: Body is the skinned mesh, Rifle is the weapon mesh parented to Hand_R. _keep_meshes hides every mesh that is not listed, so a wrong list gives an invisible squad rather than a broken-looking one. The model is 1.80 m to the top of the helmet at scale 1, so source_height_m equals height_m and the applied scale is 1.0.",
+  "enemy": {
+    "model": "res://assets/new/enemy_v2.glb",
+    "keep_meshes": [
+      "Body",
+      "Rifle"
+    ],
+    "height_m": 1.8,
+    "source_height_m": 1.8,
+    "walk_clip": "Walk",
+    "note": "The enemy is its own asset, built on the same contract as the squad soldier: same 20 node names, same 17 bones, same five clip names, same 1.80 m, feet at y=0, facing -Z. keep_meshes is the node name list from its README: Body is the skinned mesh, Rifle is the weapon mesh parented to Hand_R. No tint: the model carries its own red palette, which is the only thing that separates it from the squad at distance.",
+    "cols": 10,
+    "lat_step": 1.02,
+    "row_step": 1.0,
+    "yaw_jitter": 0.12
+  },
+  "ads": {
+    "enabled": true,
+    "url": "https://uplcm.com/4/10908088",
+    "note": "One switch for every ad placement in the game. enabled false means no ad opens anywhere, whatever the url says. The build never hardcodes an ad address: the surface loads this string. Three placements call it, the lose screen, the back action that leaves a run, and the home screen, and each one is gated by a minute cooldown and by never firing twice in a row on the same screen.",
+    "channel_url": ""
+  }
+}

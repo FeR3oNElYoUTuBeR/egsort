@@ -1,0 +1,73 @@
+VORTX rules: the referral additions
+===================================
+A proposal for whoever publishes android/firestore.rules. Nothing here is live
+until it is published, and the app works without it: with these absent, a code
+cannot be published, an invite cannot attach, and the referrals screen shows its
+empty state.
+
+1. game/{uid}, the balance path: allow the welcome grant
+   The gems delta list is `in [0, 10, 20, 100, 500]`. The invited player's welcome
+   is 50, so add it:
+
+     && (request.resource.data.gems - resource.data.gems) in [0, 10, 20, 50, 100, 500]
+
+2. receipts/{rid}, the create rule: allow the welcome receipt name
+   The regex lists the kinds a receipt may carry. Add `welcome`:
+
+     (ads|online|invites|videos|videos20|whatsapp|chest25|chest50|chest75|chest100|welcome|run...)
+
+   The receipt id is `<uid>_welcome`, fixed per player, so the existing
+   "a receipt can only be used once" rule is what makes the welcome payable once
+   even if the app is reinstalled.
+
+3. A new collection for the codes:
+
+     match /codes/{code} {
+       // anyone signed in may resolve a code to its owner: that is what an invite
+       // link does
+       allow read: if signedIn();
+       // only its owner may publish it, once, and it can never be moved to
+       // somebody else afterwards
+       allow create: if signedIn()
+         && request.resource.data.keys().hasOnly(['uid', 'created_at'])
+         && request.resource.data.uid == request.auth.uid
+         && request.resource.data.created_at == request.time;
+       allow update, delete: if false;
+     }
+
+4. A new collection for the referrals:
+
+     match /referrals/{inviteeUid} {
+       // the inviter sees the people he invited; the invited player sees his own
+       allow read: if signedIn()
+         && (resource.data.inviter == request.auth.uid
+             || resource.data.invitee == request.auth.uid);
+
+       // one document per person, ever, and its id is that person's own uid: a
+       // second attribution cannot be created, and a reinstall cannot re-register
+       // into somebody else's invite
+       allow create: if signedIn()
+         && inviteeUid == request.auth.uid
+         && request.resource.data.keys().hasOnly(
+              ['inviter', 'invitee', 'code', 'name', 'status', 'created_at'])
+         && request.resource.data.invitee == request.auth.uid
+         && request.resource.data.inviter != request.auth.uid
+         && request.resource.data.status == 'pending'
+         && request.resource.data.name is string
+         && request.resource.data.name.size() <= 40
+         && request.resource.data.created_at == request.time;
+
+       // status, counted_at and credited_gems are written by the console only
+       allow update, delete: if false;
+     }
+
+What this does and does not buy
+-------------------------------
+It does not let a client move money: the 500 is written by admin/referrals.mjs
+through the Admin SDK, which bypasses these rules, and the welcome is a fixed 50
+with a receipt that can only be spent once. What it does allow is a player
+writing his own name on his own referral document, and a player publishing any
+code string he likes as long as it maps to him - so a code can be squatted, and
+the inviter's list shows a name the invitee chose. Both are display-level, and
+both are the same class of trust as the board entry, which is already
+client-written.

@@ -1,0 +1,14 @@
+.godot/
+*.apk
+*.aab
+export_credentials.cfg
+android/build/libs/
+android/build/.gradle/
+android/build/build/
+android/build/*/build/
+android/build/local.properties
+android/build/.cxx/
+android/build/.godot/
+*.jks
+*.keystore
+key.properties

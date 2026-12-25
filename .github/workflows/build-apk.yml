@@ -1,0 +1,87 @@
+name: build-apk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Godot 4.8 + export templates
+        run: |
+          set -e
+          curl -sL -o godot.zip "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip"
+          unzip -q -o godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          curl -sL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz"
+          unzip -q -o tpl.tpz -d /tmp/tpl
+          mv /tmp/tpl/templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+          unzip -o -q "$HOME/.local/share/godot/export_templates/4.8.stable/android_source.zip" 'libs/*' -d android/build
+          ls android/build/libs/*
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          mkdir -p /tmp/keys
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > /tmp/keys/egsort-release.jks
+          python3 - <<'P'
+          import os
+          p = 'export_presets.cfg'
+          s = open(p, encoding='utf-8').read()
+          s = s.replace('keystore/release_password=""', 'keystore/release_password="%s"' % os.environ['KEYSTORE_PASSWORD'])
+          open(p, 'w', encoding='utf-8').write(s)
+          print('keystore password injected')
+          P
+      - name: Godot editor settings
+        run: |
+          set -e
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.8.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${ANDROID_HOME}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = ""
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          echo "sdk: $ANDROID_HOME java: $JAVA_HOME"
+          ls "$ANDROID_HOME/platforms" | tail -3
+      - name: import project
+        run: |
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --import || true
+          ls -d .godot >/dev/null && echo imported
+      - name: export apk
+        run: |
+          set -e
+          mkdir -p build
+          ./Godot_v4.8-stable_linux.x86_64 --headless --path . --export-release "Android" "$PWD/build/egsort.apk" 2>&1 | tail -40
+          ls -l build/
+      - name: verify signature
+        run: |
+          set -e
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs build/egsort.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: egsort-apk
+          path: build/egsort.apk
+          retention-days: 14
+      - name: release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Eg Sort 1.0.0
+          body: أول نسخة من Eg Sort بالـpackage الجديد com.egsort.game.
+          files: build/egsort.apk

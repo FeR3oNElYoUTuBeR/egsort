@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!--
+  VORTX invite page. Opened by <host>/i/CODE
+
+  One file, no framework, no build step, no external font or script: it has to
+  open on a cheap Android phone over a slow connection. Everything is inline.
+
+  The code is read from the path (/i/CODE) or from ?c=CODE, whichever the host
+  gives it. The inviter's name is read from ?n=NAME, which the app appends to the
+  link it shares; without it the page says the same thing without naming anyone,
+  because a page that cannot know who invited you must not pretend to.
+
+  An unknown or missing code is not an error here: someone was invited, so the
+  page still works and simply passes nothing on.
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دعوة VORTX</title>
+<style>
+  :root {
+    --purple: #6b3fb0;
+    --purple-dark: #3d1f6b;
+    --cream: #fdf6e9;
+    --ink: #2a2140;
+    --muted: #6b5a7d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--purple-dark);
+    background-image: linear-gradient(180deg, #6b3fb0 0%, #3d1f6b 100%);
+    color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Droid Arabic Kufi", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 22px;
+    padding: 26px 20px 22px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+  }
+  .mark {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--purple);
+    margin: 0 0 14px;
+  }
+  .who {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin: 0 0 6px;
+  }
+  .what {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 0 0 18px;
+  }
+  .code-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    direction: ltr;
+    unicode-bidi: embed;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--purple);
+    background: #fff;
+    border: 2px dashed #d9c6f2;
+    border-radius: 14px;
+    padding: 14px 8px;
+    margin: 0 0 18px;
+    word-break: break-all;
+  }
+  .code.hidden { display: none; }
+  .go {
+    display: block;
+    width: 100%;
+    background: var(--purple);
+    color: #fff;
+    text-decoration: none;
+    font-size: 19px;
+    font-weight: 800;
+    padding: 17px 10px;
+    border-radius: 16px;
+    border: 0;
+  }
+  .go:active { background: #5a3496; }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 14px 0 0;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="mark">VORTX</p>
+
+    <!-- who invited you: filled by the script, and the whole line is dropped if
+         the page does not know a name -->
+    <p class="who" id="who">حد من أصحابك دعاك تلعب VORTX</p>
+    <p class="what" id="what">لعبة عربية على الموبايل: رتل بيمشي على الطريق، وبتحسن سلاحك وقوتك وإيرادك في كل جولة.</p>
+
+    <p class="code-label" id="codeLabel">كود الدعوة</p>
+    <p class="code" id="code">&nbsp;</p>
+
+    <a class="go" id="go" href="download.html">كمّل التحميل</a>
+    <p class="hint" id="hint">الكود هيتكتب في التسجيل بعد ما تحمّل اللعبة.</p>
+  </main>
+
+<script>
+  (function () {
+    var path = location.pathname || "";
+    var m = path.match(/\/i\/([A-Za-z0-9-]{3,24})/);
+    var code = m ? m[1] : "";
+    var qs = new URLSearchParams(location.search);
+    if (!code) { code = (qs.get("c") || "").trim(); }
+    code = code.toUpperCase();
+
+    var name = (qs.get("n") || "").trim().slice(0, 40);
+
+    if (name) {
+      document.getElementById("who").textContent = name + " دعاك تلعب VORTX";
+    }
+
+    var codeEl = document.getElementById("code");
+    var labelEl = document.getElementById("codeLabel");
+    var go = document.getElementById("go");
+    var hint = document.getElementById("hint");
+
+    if (code) {
+      codeEl.textContent = code;
+      go.href = "download.html?c=" + encodeURIComponent(code);
+    } else {
+      // an unknown or missing code is not an error: the person was still invited,
+      // so the page works and simply carries nothing on
+      codeEl.className = "code hidden";
+      labelEl.className = "code-label hidden";
+      hint.textContent = "لو معاك كود دعوة، اكتبه في التسجيل بعد التحميل.";
+    }
+  })();
+</script>
+</body>
+</html>

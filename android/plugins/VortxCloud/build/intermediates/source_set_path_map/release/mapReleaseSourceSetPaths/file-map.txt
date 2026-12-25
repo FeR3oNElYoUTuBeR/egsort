@@ -1,0 +1,8 @@
+com.vortx.cloud-pngs-0 /tmp/vortx/android/plugins/VortxCloud/build/generated/res/pngs/release
+com.vortx.cloud-resValues-1 /tmp/vortx/android/plugins/VortxCloud/build/generated/res/resValues/release
+com.vortx.cloud-updated_navigation_xml-2 /tmp/vortx/android/plugins/VortxCloud/build/generated/updated_navigation_xml/release
+com.vortx.cloud-mergeReleaseResources-3 /tmp/vortx/android/plugins/VortxCloud/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+com.vortx.cloud-mergeReleaseResources-4 /tmp/vortx/android/plugins/VortxCloud/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+com.vortx.cloud-release-5 /tmp/vortx/android/plugins/VortxCloud/build/intermediates/merged_res/release/mergeReleaseResources
+com.vortx.cloud-main-6 /tmp/vortx/android/plugins/VortxCloud/src/main/res
+com.vortx.cloud-release-7 /tmp/vortx/android/plugins/VortxCloud/src/release/res

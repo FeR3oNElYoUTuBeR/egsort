@@ -1,0 +1,4 @@
+{
+  "_note": "sig_sha256 is a LIST of acceptable signing-certificate hashes, lowercase hex, no colons. It is a list on purpose and must not be tidied back to one value: his own keystore signs the builds he installs himself, and Play re-signs the same app with Google's key when he publishes. Both hashes belong here. An empty list turns the check off, which is what a dev build wants, and the log says so on every launch.",
+  "sig_sha256": []
+}

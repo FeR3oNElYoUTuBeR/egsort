@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- the app manifest carries INTERNET; the WebView needs it to load any page -->
+</manifest>

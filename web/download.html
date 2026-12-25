@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!--
+  VORTX download page. The game's own page: nothing between the player and the
+  file except one button.
+
+  One file, no framework, no build step, no external font or script. It has to
+  open on a cheap Android phone over a slow connection.
+
+  THE APK LINK IS ONE CONSTANT, right below: change APK_URL when the file exists
+  and the button starts working. While it is empty the button says so instead of
+  pretending - a download button that downloads nothing is worse than no button.
+
+  The invite code comes in as ?c=CODE from the invite page. It is shown large,
+  with a copy control, because outside a store nothing carries it automatically:
+  the player types it into the game at sign-up.
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل VORTX</title>
+<style>
+  :root {
+    --purple: #6b3fb0;
+    --purple-dark: #3d1f6b;
+    --cream: #fdf6e9;
+    --ink: #2a2140;
+    --muted: #6b5a7d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--purple-dark);
+    background-image: linear-gradient(180deg, #6b3fb0 0%, #3d1f6b 100%);
+    color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Droid Arabic Kufi", sans-serif;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 16px 28px;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--cream);
+    color: var(--ink);
+    border-radius: 22px;
+    padding: 24px 20px 22px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .28);
+  }
+  .mark {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--purple);
+    margin: 0 0 8px;
+  }
+  .what {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 0 0 18px;
+  }
+  .apk {
+    display: block;
+    width: 100%;
+    background: var(--purple);
+    color: #fff;
+    text-decoration: none;
+    font-size: 19px;
+    font-weight: 800;
+    padding: 17px 10px;
+    border-radius: 16px;
+    border: 0;
+    font-family: inherit;
+  }
+  .apk:active { background: #5a3496; }
+  .apk.off { background: #b9a9d4; color: #f3edfa; }
+  .size {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 8px 0 0;
+  }
+  .steps {
+    text-align: right;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink);
+    padding: 0 34px 12px 0;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #efe4cf;
+    color: #8a5a10;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 24px;
+    text-align: center;
+  }
+  .codebox {
+    margin: 18px 0 0;
+    padding: 14px 12px;
+    background: #fff;
+    border: 2px dashed #d9c6f2;
+    border-radius: 14px;
+  }
+  .code-label {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    direction: ltr;
+    unicode-bidi: embed;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--purple);
+    margin: 0 0 10px;
+    word-break: break-all;
+  }
+  .copy {
+    background: var(--purple);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 18px;
+  }
+  .copy:active { background: #5a3496; }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 10px 0 0;
+  }
+  .codebox.hidden { display: none; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="mark">VORTX</p>
+    <p class="what">لعبة عربية على الموبايل: رتل بيمشي على الطريق، وبتحسن سلاحك وقوتك وإيرادك في كل جولة.</p>
+
+    <a class="apk" id="apk" href="#">حمّل اللعبة</a>
+    <p class="size" id="size"></p>
+
+    <ol class="steps">
+      <li>اضغط زر التحميل فوق واستنى الملف ينزل.</li>
+      <li>لما أندرويد يسأل، اسمح بالتثبيت من المصدر ده.</li>
+      <li>افتح الملف بعد ما ينزل، واللعبة هتتثبت.</li>
+    </ol>
+
+    <div class="codebox hidden" id="codebox">
+      <p class="code-label">كود الدعوة</p>
+      <p class="code" id="code">&nbsp;</p>
+      <button class="copy" id="copy" type="button">انسخ الكود</button>
+      <p class="hint">اكتب الكود ده جوه اللعبة وقت التسجيل، عشان الدعوة تتحسب.</p>
+    </div>
+  </main>
+
+<script>
+  // ---------------------------------------------------------------------------
+  // THE ONE THING TO CHANGE WHEN THE FILE EXISTS. Point it at the direct APK.
+  var APK_URL = "";
+  var APK_MB = "";   // optional, e.g. "70" - shown under the button when set
+  // ---------------------------------------------------------------------------
+
+  (function () {
+    var apk = document.getElementById("apk");
+    var size = document.getElementById("size");
+
+    if (APK_URL) {
+      apk.href = APK_URL;
+      apk.setAttribute("download", "");
+      if (APK_MB) { size.textContent = "حجم الملف حوالي " + APK_MB + " ميجا."; }
+    } else {
+      // no file yet: the button says so rather than looking like it works
+      apk.removeAttribute("href");
+      apk.className = "apk off";
+      apk.textContent = "الرابط لسه مش جاهز";
+      size.textContent = "اللعبة لسه بتتجهز للتحميل.";
+    }
+
+    var code = (new URLSearchParams(location.search).get("c") || "").trim().toUpperCase();
+    if (code) {
+      document.getElementById("code").textContent = code;
+      document.getElementById("codebox").className = "codebox";
+      document.getElementById("copy").addEventListener("click", function () {
+        var btn = this;
+        var done = function () {
+          btn.textContent = "اتنسخ";
+          setTimeout(function () { btn.textContent = "انسخ الكود"; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done, done);
+        } else {
+          var r = document.createRange();
+          r.selectNodeContents(document.getElementById("code"));
+          var s = window.getSelection();
+          s.removeAllRanges();
+          s.addRange(r);
+          try { document.execCommand("copy"); } catch (e) {}
+          s.removeAllRanges();
+          done();
+        }
+      });
+    }
+  })();
+</script>
+</body>
+</html>

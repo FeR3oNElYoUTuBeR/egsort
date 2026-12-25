@@ -1,0 +1,24 @@
+Proposed block for android/firestore.rules, to be published by whoever owns the
+rules. Nothing else in the file changes.
+
+    // ---- progress: what has to survive a reinstall ----
+    // Task progress, the retired list, the chests, the referral code. Not money,
+    // so it does not go through the balance path or the receipt scheme. One
+    // document per player, owned by that player, in a fixed shape: a single
+    // string field so nothing can ride along in it.
+    match /progress/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'data', 'updated_at'])
+        && request.resource.data.uid == uid
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 4000
+        && request.resource.data.updated_at == request.time;
+    }
+
+Note on what this does and does not buy: it makes progress survive a reinstall
+and survive clearing app data, which is what it is for. It does not make it
+tamper-proof - a patched client can write whatever it likes into that string,
+which is why nothing in it is money and why the balance never reads from it.
+The balance stays guarded by the receipt scheme.

@@ -1,0 +1,5 @@
+[config]
+
+name="InAppBrowser"
+binary_type="local"
+binary="InAppBrowser.aar"

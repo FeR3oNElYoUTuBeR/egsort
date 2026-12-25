@@ -1,0 +1,5 @@
+[config]
+
+name="VortxCloud"
+binary_type="local"
+binary="VortxCloud.aar"

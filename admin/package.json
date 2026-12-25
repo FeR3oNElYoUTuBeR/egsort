@@ -1,0 +1,17 @@
+{
+  "name": "vortx-admin",
+  "private": true,
+  "type": "module",
+  "description": "VORTX season settlement. Runs on his machine with a service account key, never in the app.",
+  "scripts": {
+    "settle": "node settle.mjs --season s1",
+    "settle:dry": "node settle.mjs --season s1 --dry-run",
+    "test": "node test-table.mjs && node test-payout.mjs && node test-referrals.mjs",
+    "payouts": "node payout.mjs",
+    "paid": "node payout.mjs --paid",
+    "referrals": "node referrals.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
