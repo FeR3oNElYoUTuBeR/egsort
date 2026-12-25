@@ -272,11 +272,17 @@ func _render_board() -> void:
 		shelf.add_theme_stylebox_override("panel", sb)
 		var mm := UI.margin(int(PAD))
 		shelf.add_child(mm)
+		# the shelf is as wide as the board, but the grid is only as wide as its
+		# columns: centred, so a deep level's narrower tiles never leave one wide
+		# empty band down the side of the wood
+		var mid := CenterContainer.new()
+		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mm.add_child(mid)
 		var grid := GridContainer.new()
 		grid.columns = COLS
 		grid.add_theme_constant_override("h_separation", int(GAP))
 		grid.add_theme_constant_override("v_separation", int(GAP))
-		mm.add_child(grid)
+		mid.add_child(grid)
 		var items: Array = shelves[si]
 		for ii in range(items.size()):
 			grid.add_child(_tile_node(str(items[ii]), si, ii))
