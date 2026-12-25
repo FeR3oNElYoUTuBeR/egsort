@@ -7,20 +7,12 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:978425464858:android:4b29e329c76784e5fa69a3",
+        "mobilesdk_app_id": "1:978425464858:android:d7a17ed3c6a2817cfa69a3",
         "android_client_info": {
-          "package_name": "com.vortx.game"
+          "package_name": "com.egsort.game"
         }
       },
       "oauth_client": [
-        {
-          "client_id": "978425464858-oh75njp4sgjv45hp9fjt9v0kpkcji764.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.vortx.game",
-            "certificate_hash": "a4a007b309a79089b263922d91970f1192cf4280"
-          }
-        },
         {
           "client_id": "978425464858-r9049sd8n9habb28lv82k5js0rcosusa.apps.googleusercontent.com",
           "client_type": 3

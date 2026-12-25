@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "978425464858",
+    "project_id": "tvbox-288ae",
+    "storage_bucket": "tvbox-288ae.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:978425464858:android:d7a17ed3c6a2817cfa69a3",
+        "android_client_info": {
+          "package_name": "com.egsort.game"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "978425464858-r9049sd8n9habb28lv82k5js0rcosusa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkHOqLiG018_OnFph4Tt65nVvYhw8MsZQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "978425464858-r9049sd8n9habb28lv82k5js0rcosusa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
