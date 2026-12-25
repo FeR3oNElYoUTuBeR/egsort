@@ -25,6 +25,13 @@ var revenue := 1.0
 
 var shelves: Array = []
 var tray: Array = []
+# the nodes of the tiles that are on screen, parallel to shelves, so taking one
+# item removes one node instead of rebuilding the whole board on every tap
+var tile_nodes: Array = []
+var shelf_nodes: Array = []
+
+# the eight icons, loaded once: a tap must never touch the filesystem
+static var _tex: Dictionary = {}
 
 var busy := false
 var over := true
@@ -52,10 +59,6 @@ func _ready() -> void:
 	_load_progress()
 	_build()
 	await get_tree().process_frame
-	await get_tree().process_frame
-	# the type pass comes before the measuring, so the bar it grows is already
-	# in the height the shelves are fitted to
-	UI.scale_type(self)
 	await get_tree().process_frame
 	_measure_tray()
 	start_level(level)
@@ -98,21 +101,21 @@ func _build() -> void:
 	top.add_child(back)
 
 	var lp := CargoUI.panel(Color("ffffff"), 16, 7, Color("e2d8ef"), 2)
-	level_lab = CargoUI.label("", 15, CargoUI.INK, true)
+	level_lab = CargoUI.label("", 21, CargoUI.INK, true)
 	CargoUI.body(lp).add_child(level_lab)
 	top.add_child(lp)
 
 	top.add_child(UI.grow())
 
 	var sp := CargoUI.panel(Color("ffffff"), 16, 7, Color("e2d8ef"), 2)
-	score_lab = CargoUI.label("", 15, CargoUI.INK, true)
+	score_lab = CargoUI.label("", 21, CargoUI.INK, true)
 	CargoUI.body(sp).add_child(score_lab)
 	top.add_child(sp)
 
 	var cp := CargoUI.panel(Color("e9f7e2"), 16, 7, Color("b6dcaa"), 2)
 	var ch := UI.hbox(4)
-	ch.add_child(UI.Icon.new("coin", 16, Color("3f9c35")))
-	coin_lab = CargoUI.label("", 15, Color("2f6b22"), true)
+	ch.add_child(UI.Icon.new("coin", 22, Color("3f9c35")))
+	coin_lab = CargoUI.label("", 21, Color("2f6b22"), true)
 	ch.add_child(coin_lab)
 	CargoUI.body(cp).add_child(ch)
 	top.add_child(cp)
@@ -143,7 +146,7 @@ func _build() -> void:
 	overlay.add_child(cc)
 
 	var card := CargoUI.panel(Color("ffffff"), 28, 22, Color("e2d8ef"), 3)
-	card.custom_minimum_size = Vector2(560, 0)
+	card.custom_minimum_size = Vector2(620, 0)
 	cc.add_child(card)
 	overlay_box = UI.vbox(12)
 	CargoUI.body(card).add_child(overlay_box)
@@ -151,11 +154,11 @@ func _build() -> void:
 
 func _round_icon(kind: String, col: Color, cb: Callable) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(46, 46)
+	b.custom_minimum_size = Vector2(54, 54)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("ffffff")
-	sb.set_corner_radius_all(23)
+	sb.set_corner_radius_all(27)
 	sb.set_border_width_all(2)
 	sb.border_color = Color("e2d8ef")
 	sb.shadow_color = Color(0, 0, 0, 0.18)
@@ -168,7 +171,7 @@ func _round_icon(kind: String, col: Color, cb: Callable) -> Button:
 	var cc := CenterContainer.new()
 	cc.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cc.add_child(UI.Icon.new(kind, 22, col))
+	cc.add_child(UI.Icon.new(kind, 26, col))
 	b.add_child(cc)
 	return b
 
@@ -236,6 +239,8 @@ func _render_board() -> void:
 	for c in board.get_children():
 		board.remove_child(c)
 		c.queue_free()
+	tile_nodes.clear()
+	shelf_nodes.clear()
 
 	var rows := 0
 	for s in shelves:
@@ -263,6 +268,8 @@ func _render_board() -> void:
 
 	for si in range(shelves.size()):
 		if (shelves[si] as Array).is_empty():
+			shelf_nodes.append(null)
+			tile_nodes.append([])
 			continue
 		var shelf := PanelContainer.new()
 		var sb := UI.flat(Color("c98f5e"), 20, Color("8a5326"), 3)
@@ -284,9 +291,20 @@ func _render_board() -> void:
 		grid.add_theme_constant_override("v_separation", int(GAP))
 		mid.add_child(grid)
 		var items: Array = shelves[si]
+		var row: Array = []
 		for ii in range(items.size()):
-			grid.add_child(_tile_node(str(items[ii]), si, ii))
+			var tn := _tile_node(str(items[ii]), si, ii)
+			grid.add_child(tn)
+			row.append(tn)
+		tile_nodes.append(row)
+		shelf_nodes.append(shelf)
 		board.add_child(shelf)
+
+
+func _icon(kind: String) -> Texture2D:
+	if not _tex.has(kind):
+		_tex[kind] = load(ICON_DIR + kind + ".svg")
+	return _tex[kind]
 
 
 func _tile_node(kind: String, si: int, ii: int) -> Control:
@@ -298,7 +316,7 @@ func _tile_node(kind: String, si: int, ii: int) -> Control:
 	sb.shadow_offset = Vector2(0, 2)
 	p.add_theme_stylebox_override("panel", sb)
 	var tex := TextureRect.new()
-	tex.texture = load(ICON_DIR + kind + ".svg")
+	tex.texture = _icon(kind)
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tex.custom_minimum_size = Vector2(tile * 0.68, tile * 0.68)
@@ -321,7 +339,7 @@ func _render_tray() -> void:
 		slot.add_theme_stylebox_override("panel", sb)
 		if filled:
 			var tex := TextureRect.new()
-			tex.texture = load(ICON_DIR + str(tray[i]) + ".svg")
+			tex.texture = _icon(str(tray[i]))
 			tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tex.custom_minimum_size = Vector2(tray_tile * 0.66, tray_tile * 0.66)
@@ -355,6 +373,21 @@ func _take(si: int, ii: int) -> void:
 	var items: Array = shelves[si]
 	var kind := str(items[ii])
 	items.remove_at(ii)
+	# one node leaves the shelf, the rest of the board stays as it is: a tap is
+	# never allowed to rebuild thirty nodes on the frame the player touched one
+	if si < tile_nodes.size():
+		var row: Array = tile_nodes[si]
+		if ii < row.size():
+			var tn = row[ii]
+			row.remove_at(ii)
+			if tn != null and is_instance_valid(tn):
+				if tn.get_parent() != null:
+					tn.get_parent().remove_child(tn)
+				tn.queue_free()
+	if items.is_empty() and si < shelf_nodes.size():
+		var sh = shelf_nodes[si]
+		if sh != null and is_instance_valid(sh):
+			sh.visible = false
 	tray.append(kind)
 	cleared += 1
 	coin_frac += COIN_PER_ITEM * revenue
@@ -363,7 +396,6 @@ func _take(si: int, ii: int) -> void:
 		coins += whole
 		coin_frac -= float(whole)
 	_resolve()
-	_render_board()
 	_render_tray()
 	_hud()
 	busy = false
@@ -417,8 +449,10 @@ func _finish(win: bool) -> void:
 	if win and level + 1 > best_level:
 		best_level = level + 1
 		_save_progress()
-	# one of the placements, after the result is on screen, never before it
-	Ads.maybe_show("win" if win else "lose")
+	# one of the placements, after the result is on screen, never before it. It
+	# is deferred: the in-app browser is opened on the frame after the result is
+	# drawn, not inside the tap that ended the level
+	Ads.maybe_show.call_deferred("win" if win else "lose")
 	_show_result(win)
 
 
@@ -427,27 +461,27 @@ func _show_result(win: bool) -> void:
 		overlay_box.remove_child(c)
 		c.queue_free()
 
-	var title := UI.lab(App.t("sort_win") if win else App.t("sort_lose"), 28,
+	var title := UI.lab(App.t("sort_win") if win else App.t("sort_lose"), 38,
 		Color("2f6b22") if win else Color("b03a6a"), true)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.custom_minimum_size = Vector2(480, 0)
+	title.custom_minimum_size = Vector2(520, 0)
 	overlay_box.add_child(title)
 
-	var sub := UI.lab(App.t("sort_score") + " " + str(score), 18, Color("6b5a7d"), true)
+	var sub := UI.lab(App.t("sort_score") + " " + str(score), 24, Color("6b5a7d"), true)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	overlay_box.add_child(sub)
 
 	var crow := UI.hbox(6)
 	crow.alignment = BoxContainer.ALIGNMENT_CENTER
-	crow.add_child(UI.Icon.new("coin", 20, Color("3f9c35")))
-	crow.add_child(CargoUI.label("+%s" % App.count(coins), 20, Color("2f6b22"), true))
+	crow.add_child(UI.Icon.new("coin", 26, Color("3f9c35")))
+	crow.add_child(CargoUI.label("+%s" % App.count(coins), 26, Color("2f6b22"), true))
 	overlay_box.add_child(crow)
 
 	overlay_box.add_child(UI.spacer(4))
 
 	var go := UI.button(App.t("sort_next") if win else App.t("sort_again"),
-		Color("3f9c35"), CargoUI.WHITE, 22, 76, 18, true)
+		Color("3f9c35"), CargoUI.WHITE, 27, 96, 20, true)
 	go.pressed.connect(func():
 		if win:
 			start_level(level + 1)
@@ -455,7 +489,7 @@ func _show_result(win: bool) -> void:
 			start_level(level))
 	overlay_box.add_child(go)
 
-	var home := UI.button(App.t("sort_home"), Color("efe9f5"), Color("6b5a7d"), 16, 56, 16, true)
+	var home := UI.button(App.t("sort_home"), Color("efe9f5"), Color("6b5a7d"), 21, 74, 18, true)
 	home.pressed.connect(_go_home)
 	overlay_box.add_child(home)
 

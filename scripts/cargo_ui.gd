@@ -72,6 +72,7 @@ static func label(text: String, size: int, col: Color, bold: bool = true, outlin
 	if outline:
 		l.add_theme_constant_override("outline_size", maxi(3, int(size * 0.34)))
 		l.add_theme_color_override("font_outline_color", OUTLINE)
+	l.add_theme_constant_override("line_spacing", 5)
 	l.add_theme_constant_override("shadow_offset_x", 0)
 	l.add_theme_constant_override("shadow_offset_y", 2)
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.25))

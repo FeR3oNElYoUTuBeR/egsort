@@ -242,7 +242,7 @@ const COINS_PER_EGP := 1000
 # follows it, and nothing else in the app names one.
 # Every size in the app was authored at the old scale and is multiplied here, so
 # the whole type hierarchy grows together instead of drifting screen by screen.
-const TYPE_SCALE := 1.2
+const TYPE_SCALE := 1.45
 
 static func ts(v: float) -> int:
 	return int(round(v * TYPE_SCALE))

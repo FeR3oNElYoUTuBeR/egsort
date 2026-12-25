@@ -2298,13 +2298,17 @@ func _board_screen() -> Control:
 	var tv := UI.vbox(6)
 	var head := UI.hbox(8)
 	head.layout_direction = Control.LAYOUT_DIRECTION_LTR
-	var c1 := CargoUI.label(App.t("lb_col_reward"), 14, Color("3a2352"), true)
-	c1.custom_minimum_size = Vector2(96, 0)
+	# three equal columns, no fixed widths: the header shares the row's width
+	# instead of running off it now that the type is large
+	var c1 := CargoUI.label(App.t("lb_col_reward"), 12, Color("3a2352"), true)
+	c1.custom_minimum_size = Vector2(84, 0)
+	c1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var c2 := CargoUI.label(App.t("lb_col_stars"), 14, Color("3a2352"), true)
-	c2.custom_minimum_size = Vector2(96, 0)
+	var c2 := CargoUI.label(App.t("lb_col_stars"), 12, Color("3a2352"), true)
+	c2.custom_minimum_size = Vector2(84, 0)
+	c2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var c3 := CargoUI.label(App.t("lb_col_player"), 14, Color("3a2352"), true)
+	var c3 := CargoUI.label(App.t("lb_col_player"), 12, Color("3a2352"), true)
 	c3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(c3)
 	head.add_child(c2)
@@ -2385,11 +2389,11 @@ func _lb_row(rank: int, name: String, stars: int, me: bool) -> Control:
 	var rew_txt := App.t("lb_no_prize")
 	if rank > 0 and App.prize_table_ok():
 		rew_txt = App.fmt(App.prize_for(rank))
-	var rew := CargoUI.label(rew_txt, 14 if not me else 12, Color("6b5a7d"), true)
-	rew.custom_minimum_size = Vector2(96, 0)
+	var rew := CargoUI.label(rew_txt, 12 if not me else 11, Color("6b5a7d"), true)
+	rew.custom_minimum_size = Vector2(84, 0)
 	rew.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var st := UI.hbox(4)
-	st.custom_minimum_size = Vector2(96, 0)
+	st.custom_minimum_size = Vector2(84, 0)
 	st.alignment = BoxContainer.ALIGNMENT_CENTER
 	st.add_child(UI.Icon.new("star", 18, Color("ffb020")))
 	st.add_child(CargoUI.label(str(stars), 16, CargoUI.INK, true, true))

@@ -63,12 +63,12 @@ static func _system_font(weight: int, fallback_path: String) -> Font:
 
 static func font_regular() -> Font:
 	if _reg == null:
-		_reg = _system_font(400, "res://fonts/NotoSansArabic-Regular.ttf")
+		_reg = _system_font(500, "res://fonts/NotoSansArabic-Regular.ttf")
 	return _reg
 
 static func font_bold() -> Font:
 	if _bold == null:
-		_bold = _system_font(700, "res://fonts/NotoSansArabic-Bold.ttf")
+		_bold = _system_font(800, "res://fonts/NotoSansArabic-Bold.ttf")
 	return _bold
 
 static func _load_font(path: String) -> Font:
