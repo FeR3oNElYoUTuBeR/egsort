@@ -565,6 +565,8 @@ func _splash() -> Control:
 	mh.add_child(halo)
 	box.add_child(mh)
 	var word := UI.lab("EG SORT", 54, CargoUI.WHITE, true)
+	# the wordmark keeps its own face: it is the logo, not body text
+	word.add_theme_font_override("font", UI.font_hand("en"))
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(word)
 	var tag := CargoUI.label(App.t("tagline"), 17, Color(1, 1, 1, 0.85), true)
@@ -1507,7 +1509,7 @@ func _home() -> Control:
 	CargoUI.body(halo).add_child(inner)
 	chest_row.add_child(halo)
 	mark.add_child(chest_row)
-	var word := CargoUI.label("EG SORT", 46, Color("ffd75e"), true, true)
+	var word := CargoUI.label("EG SORT", 46, Color("ffd75e"), true, true, UI.font_hand("en"))
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mark.add_child(word)
 	var tag := CargoUI.label(App.t("tagline"), 16, Color("e6d6ff"), true)

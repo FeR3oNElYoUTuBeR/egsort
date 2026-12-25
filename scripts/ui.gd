@@ -40,20 +40,35 @@ static func _fallbacks() -> Array:
 				out.append(f)
 	return out
 
+# the player asked for the phone's own font, not a face shipped inside the app:
+# every screen draws in the system sans, and the bundled faces sit behind it as
+# fallbacks, so a script the phone's font does not carry - Arabic first of all -
+# still has a face to land on
+static func _system_font(weight: int, fallback_path: String) -> Font:
+	var f := SystemFont.new()
+	f.font_names = PackedStringArray(["sans-serif", "Roboto", "Noto Sans", "Noto Sans Arabic"])
+	f.font_weight = weight
+	f.allow_system_fallback = true
+	f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+	var fb: Array = []
+	var own := _load_font(fallback_path)
+	if own != null:
+		fb.append(own)
+	for extra in _fallbacks():
+		if extra != own:
+			fb.append(extra)
+	if fb.size() > 0:
+		f.fallbacks = fb
+	return f
+
 static func font_regular() -> Font:
 	if _reg == null:
-		_reg = _load_font("res://fonts/NotoSansArabic-Regular.ttf")
-		var fb := _fallbacks()
-		if _reg != null and fb.size() > 0:
-			_reg.fallbacks = fb
+		_reg = _system_font(400, "res://fonts/NotoSansArabic-Regular.ttf")
 	return _reg
 
 static func font_bold() -> Font:
 	if _bold == null:
-		_bold = _load_font("res://fonts/NotoSansArabic-Bold.ttf")
-		var fb := _fallbacks()
-		if _bold != null and fb.size() > 0:
-			_bold.fallbacks = fb
+		_bold = _system_font(700, "res://fonts/NotoSansArabic-Bold.ttf")
 	return _bold
 
 static func _load_font(path: String) -> Font:
