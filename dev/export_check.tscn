@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://export_check.gd" id="1_x"]
-
-[node name="ExportCheck" type="Node"]
-script = ExtResource("1_x")

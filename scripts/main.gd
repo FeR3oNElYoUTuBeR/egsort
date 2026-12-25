@@ -236,7 +236,7 @@ func _realize(seq: int, key: String) -> void:
 		Ads.maybe_show("home")
 
 
-const SCREEN_KEYS := ["home", "tasks", "board", "gems", "coins", "referrals", "levels",
+const SCREEN_KEYS := ["home", "tasks", "board", "gems", "coins", "referrals",
 	"settings", "history_gems", "history_coins", "roster", "signin"]
 
 
@@ -291,7 +291,6 @@ func _build_screen(key: String) -> Control:
 		"gems": s = _withdraw_gems()
 		"coins": s = _withdraw_coins()
 		"referrals": s = _referrals()
-		"levels": s = _levels()
 		"settings": s = _settings()
 		"history_gems": s = _history_screen("gems")
 		"history_coins": s = _history_screen("coins")
@@ -323,7 +322,6 @@ func _capture_all() -> void:
 		["gems", "ar", "EGP", "EG", "06-withdraw-gems"],
 		["coins", "ar", "EGP", "EG", "07-withdraw-coins"],
 		["referrals", "ar", "EGP", "EG", "08-referrals"],
-		["levels", "ar", "EGP", "EG", "09-levels"],
 		["settings", "ar", "EGP", "EG", "10-settings"],
 		["home", "en", "USD", "US", "11-home-en-usd"],
 		["tasks", "hi", "INR", "IN", "12-tasks-hi-inr"],
@@ -526,7 +524,7 @@ func _top_bar() -> Control:
 	h.add_child(g)
 	var c := _c_pill("coin", App.count(App.coins), func(): show_screen("coins"), Color("4fae2e"))
 	h.add_child(c)
-	var gd := _c_pill("chest", App.count(App.gold), func(): show_screen("levels"), Color("b8860b"))
+	var gd := _c_pill("chest", App.count(App.gold), Callable(), Color("b8860b"))
 	h.add_child(gd)
 	h.add_child(UI.grow())
 	h.add_child(_c_icon_button("trophy", Color("e08c14"), func(): show_screen("board")))
@@ -536,7 +534,7 @@ func _top_bar() -> Control:
 func _bottom_bar(active: String) -> Control:
 	var p := CargoUI.panel(Color("efe7f4"), 26, 8, Color("ffffff"), 3)
 	var h := UI.hbox(6)
-	for it in [["tasks", "tasks"], ["referrals", "referrals"], ["levels", "levels"]]:
+	for it in [["tasks", "tasks"], ["referrals", "referrals"], ["board", "trophy"]]:
 		var cell := CenterContainer.new()
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var k: String = it[0]
@@ -554,6 +552,9 @@ func _bottom_bar(active: String) -> Control:
 
 func _splash() -> Control:
 	var v := _frame(0, 26, 10)
+	# the frame this screen was built in, kept before the prebuild below builds
+	# the other screens and moves _frame_root on to one of theirs
+	var own_root := _frame_root
 	v.add_child(UI.spacer(180))
 	var box := UI.vbox(10)
 	var halo := CargoUI.disc(128, Color(1, 1, 1, 0.12), "", Color.WHITE, 0)
@@ -577,7 +578,7 @@ func _splash() -> Control:
 	v.add_child(UI.grow())
 	if not _cache_ready:
 		_prebuild_all()
-	return _frame_root
+	return own_root
 
 
 func _signin() -> Control:
@@ -1320,7 +1321,7 @@ func _buy_upgrade(id: String) -> void:
 			App.gold -= int(u["price"])
 		App.upgrades[id] = true
 		App.save_prefs()
-		show_screen("levels")
+		show_screen("home")
 		return
 
 
@@ -1506,7 +1507,7 @@ func _home() -> Control:
 	CargoUI.body(halo).add_child(inner)
 	chest_row.add_child(halo)
 	mark.add_child(chest_row)
-	var word := CargoUI.label("VORTX", 46, Color("ffd75e"), true, true)
+	var word := CargoUI.label("EG SORT", 46, Color("ffd75e"), true, true)
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mark.add_child(word)
 	var tag := CargoUI.label(App.t("tagline"), 16, Color("e6d6ff"), true)
@@ -1525,7 +1526,7 @@ func _home() -> Control:
 	# biggest button on the screen has to speak the same language as share and
 	# collect, same radius, white label
 	var start := UI.button(App.t("start_play"), Color("6b3fb0"), CargoUI.WHITE, 30, 96, 16, true)
-	start.pressed.connect(func(): get_tree().change_scene_to_file("res://run/run.tscn"))
+	start.pressed.connect(func(): get_tree().change_scene_to_file("res://sort/sort.tscn"))
 	mid.add_child(start)
 	v.add_child(mid)
 
@@ -2334,7 +2335,6 @@ func _board_screen() -> Control:
 		CargoUI.body(rchip).add_child(rr)
 		cr.add_child(rchip)
 		cv.add_child(cr)
-	cv.add_child(_lb_convert("levels", App.t("lb_convert_points"), App.t("lb_convert_points_note"), 0, 100))
 	cv.add_child(_lb_convert("referrals", App.t("lb_convert_invites"), App.t("lb_convert_invites_note"), 0, 3))
 	CargoUI.body(cb).add_child(cv)
 	v.add_child(cb)
@@ -2361,7 +2361,7 @@ func _board_screen() -> Control:
 	fh.add_child(fcol)
 	CargoUI.body(fb).add_child(fh)
 	v.add_child(fb)
-	v.add_child(_bottom_bar("levels"))
+	v.add_child(_bottom_bar("board"))
 	return _frame_root
 
 
@@ -3240,109 +3240,6 @@ func _gem_chip(txt: String, size: int = 14) -> Control:
 	return chip
 
 
-func _levels() -> Control:
-	# the Upgrades screen, in his four categories: weapons, power, squad size,
-	# vehicles. One concrete upgrade each, paid in gold, applied in the run.
-	var v := _frame(12, 14, 10)
-	v.add_child(_c_header(App.t("upgrades_title"), "home", ""))
-	v.add_child(CargoUI.wrap(App.t("upg_note"), 12, Color(1, 1, 1, 0.85)))
-
-	var gold_card := CargoUI.panel(CargoUI.CREAM, 26, 14)
-	var gh := UI.hbox(10)
-	gh.add_child(CargoUI.disc(44, Color("fff1cc"), "chest", Color("b8860b"), 26))
-	var gcol := UI.vbox(2)
-	gcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gcol.add_child(CargoUI.label(App.t("gold_unit"), 12, Color("6b5a7d"), true))
-	gcol.add_child(CargoUI.label(App.count(App.gold), 30, CargoUI.INK, true))
-	gh.add_child(gcol)
-	CargoUI.body(gold_card).add_child(gh)
-	v.add_child(gold_card)
-
-	# a grid: two per row, three on the top row when the count is odd
-	var n_cards: int = App.UPGRADES.size()
-	var cols: int = 2 if n_cards % 2 == 0 else 3
-	var grid := GridContainer.new()
-	grid.columns = cols
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	for u in App.UPGRADES:
-		var uid: String = str(u["id"])
-		var owned: bool = App.owns(uid)
-		var card := CargoUI.panel(Color("ffffff"), 18, 10, Color("e2d8ef"), 2)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var col := UI.vbox(6)
-		# the picture is a crop of the run itself, rendered by dev/cardshot.gd
-		# under the game's own lights; a card without one keeps its icon
-		var card_png := "res://assets/new/cards/%s.png" % uid
-		if ResourceLoader.exists(card_png):
-			var tr := TextureRect.new()
-			tr.texture = load(card_png)
-			tr.custom_minimum_size = Vector2(0, 96)
-			tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-			col.add_child(tr)
-		else:
-			var pic := CenterContainer.new()
-			pic.custom_minimum_size = Vector2(0, 78)
-			var icon_kind: String = str(u.get("icon", "bolt"))
-			var icon_col: Color = Color("6b3fb0") if uid != "vehicles" else Color("8a7a9c")
-			pic.add_child(CargoUI.disc(64, Color("f6ecff") if uid != "vehicles" else Color("efe9f5"), icon_kind, icon_col, 34))
-			col.add_child(pic)
-		col.add_child(CargoUI.label(App.t(str(u["cat"])), 10, Color("8a7a9c"), true))
-		col.add_child(CargoUI.label(App.t(str(u["name"])), 14, CargoUI.INK, true))
-		col.add_child(CargoUI.wrap(App.t(str(u["effect"])), 10, Color("6b5a7d")))
-		var price: int = int(u["price"])
-		if owned:
-			var pill := CargoUI.panel(Color("cfe8c4"), 12, 7, Color("a9cf9b"), 2)
-			CargoUI.body(pill).add_child(CargoUI.label(App.t("upg_owned"), 12, Color("2f6b22"), true))
-			col.add_child(pill)
-		else:
-			var can: bool = App.gold >= price
-			var b := Button.new()
-			b.custom_minimum_size = Vector2(0, 40)
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			b.add_theme_font_size_override("font_size", 12)
-			var f2 := UI.font_bold()
-			if f2 != null:
-				b.add_theme_font_override("font", f2)
-			var sb2 := StyleBoxFlat.new()
-			sb2.set_corner_radius_all(12)
-			sb2.set_border_width_all(2)
-			if can:
-				b.text = "%s · %d %s" % [App.t("upg_buy"), price, App.t("gold_unit")]
-				b.add_theme_color_override("font_color", Color.WHITE)
-				b.add_theme_color_override("font_hover_color", Color.WHITE)
-				b.add_theme_color_override("font_pressed_color", Color.WHITE)
-				sb2.bg_color = Color("3f9c35")
-				sb2.border_color = Color("2f7a28")
-				sb2.shadow_color = Color(0, 0, 0, 0.22)
-				sb2.shadow_size = 4
-				sb2.shadow_offset = Vector2(0, 3)
-				b.pressed.connect(func(): _buy_upgrade(uid))
-			else:
-				b.text = App.t("upg_short") % (price - App.gold)
-				b.add_theme_color_override("font_color", Color("8a7a9c"))
-				b.add_theme_color_override("font_disabled_color", Color("8a7a9c"))
-				sb2.bg_color = Color("f4eff9")
-				sb2.border_color = Color("d8cde6")
-				b.disabled = true
-			b.add_theme_stylebox_override("normal", sb2)
-			var hov2 := sb2.duplicate()
-			hov2.bg_color = Color("4bb040") if can else Color("f4eff9")
-			b.add_theme_stylebox_override("hover", hov2)
-			b.add_theme_stylebox_override("pressed", hov2)
-			b.add_theme_stylebox_override("disabled", sb2)
-			b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-			col.add_child(b)
-		CargoUI.body(card).add_child(col)
-		grid.add_child(card)
-	v.add_child(grid)
-
-	v.add_child(UI.grow())
-	v.add_child(_bottom_bar("levels"))
-	return _frame_root
-
 func _level_tile(n: int, unlocked: bool) -> Control:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(0, 112)
@@ -3457,7 +3354,7 @@ func _roster_screen() -> Control:
 	v.add_child(list)
 	v.add_child(UI.grow())
 	v.add_child(CargoUI.tex_button(App.t("fight_start"), "res://assets/wenrexa/btn_gold.png", 92,
-		Color("5a3200"), 30, func(): get_tree().change_scene_to_file("res://run/run.tscn")))
+		Color("5a3200"), 30, func(): get_tree().change_scene_to_file("res://sort/sort.tscn")))
 	return _frame_root
 
 
